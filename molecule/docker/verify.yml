@@ -33,6 +33,12 @@
         success_msg: "go version is {{ go_version.stdout }}"
 
     # GOLD functional acceptance: compile AND run a trivial program.
+    - name: Verify | Create go functional acceptance directory
+      ansible.builtin.file:
+        path: /tmp/sa-go-gold
+        state: directory
+        mode: "0755"
+
     - name: Verify | Write go functional acceptance program
       ansible.builtin.copy:
         dest: /tmp/sa-go-gold/main.go

@@ -36,6 +36,12 @@
 
     # GOLD functional acceptance: compile AND run a trivial program, proving
     # the toolchain works end-to-end (not just that a binary exists).
+    - name: Verify | Create go functional acceptance directory
+      ansible.builtin.file:
+        path: /tmp/sa-go-gold
+        state: directory
+        mode: "0755"
+
     - name: Verify | Write go functional acceptance program
       ansible.builtin.copy:
         dest: /tmp/sa-go-gold/main.go
