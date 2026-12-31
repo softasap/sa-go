@@ -1,0 +1,64 @@
+---
+# Verify the Go installation in the docker scenario. Same shape as the
+# default verify, minus nothing — Go is a userspace tarball install with no
+# systemd dependency, so the full GOLD round-trip also runs in containers.
+- name: Verify go installation (docker)
+  hosts: all
+  gather_facts: true
+  become: true
+  tasks:
+    - name: Verify | Stat go binary
+      ansible.builtin.stat:
+        path: /usr/local/go/bin/go
+      register: go_binary
+
+    - name: Verify | Assert go binary is present and executable
+      ansible.builtin.assert:
+        that:
+          - go_binary.stat.exists
+          - go_binary.stat.executable
+        fail_msg: "/usr/local/go/bin/go is missing or not executable"
+        success_msg: "/usr/local/go/bin/go is present and executable"
+
+    - name: Verify | Report go version
+      ansible.builtin.command: /usr/local/go/bin/go version
+      register: go_version
+      changed_when: false
+
+    - name: Verify | Assert go version matches the pinned release
+      ansible.builtin.assert:
+        that:
+          - "'go1.27.5' in go_version.stdout"
+        fail_msg: "unexpected go version: {{ go_version.stdout }}"
+        success_msg: "go version is {{ go_version.stdout }}"
+
+    # GOLD functional acceptance: compile AND run a trivial program.
+    - name: Verify | Write go functional acceptance program
+      ansible.builtin.copy:
+        dest: /tmp/sa-go-gold/main.go
+        content: |
+          package main
+
+          import "fmt"
+
+          func main() {
+            fmt.Println("sa-go-functional-acceptance-ok")
+          }
+        mode: "0644"
+
+    - name: Verify | Compile and run the go program
+      ansible.builtin.command: /usr/local/go/bin/go run /tmp/sa-go-gold/main.go
+      register: go_gold
+      changed_when: false
+
+    - name: Verify | Assert go toolchain works end-to-end
+      ansible.builtin.assert:
+        that:
+          - "'sa-go-functional-acceptance-ok' in go_gold.stdout"
+        fail_msg: "go run did not produce expected output: {{ go_gold.stdout }} {{ go_gold.stderr }}"
+        success_msg: "go toolchain works end-to-end (hello-world ran)"
+
+    - name: Verify | Clean up functional acceptance program
+      ansible.builtin.file:
+        path: /tmp/sa-go-gold
+        state: absent

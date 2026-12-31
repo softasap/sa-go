@@ -1,11 +1,10 @@
 sa-go
 =====
 
-[![Build Status](https://travis-ci.org/softasap/sa-go.svg?branch=master)](https://travis-ci.org/softasap/sa-go)
+[![CI](https://github.com/softasap/sa-go/actions/workflows/ci.yml/badge.svg)](https://github.com/softasap/sa-go/actions/workflows/ci.yml)
 
 
 Installs basic go language setup
-
 
 
 Example of use:
@@ -25,12 +24,30 @@ Advanced:
 
      - {
          role: "sa-go",
-         go_version: 1.12.3
+         go_version: 1.27.5
        }
 
 
 ```
 
+
+Install source and version policy
+---------------------------------
+
+The role installs Go from the official upstream binary tarball (not the
+distribution package), unpacked to `/usr/local/go`, with `PATH`/`GOPATH`
+exported for all users via `/etc/profile.d/go_path.sh`.
+
+- Default version: **1.27.5** (current upstream stable as of Dec 2026).
+  The previous default was `1.12.3`.
+- Download host: **`https://dl.google.com/go`**. The legacy
+  `https://storage.googleapis.com/golang` bucket now returns HTTP 403 for
+  direct tarball fetches, so the download URL has been switched to the live
+  canonical endpoint (`go.dev/dl` redirects here).
+- The tarball SHA-256 is validated on download (`go_sha256` in
+  `defaults/main.yml`, taken from `https://go.dev/dl/?mode=json`).
+- Overridable defaults: `go_version`, `go_download_base`, `go_platform`
+  (default `linux-amd64`), `go_sha256`.
 
 
 Usage with ansible galaxy workflow
@@ -55,6 +72,14 @@ Please adjust the path accordingly.
 ```
 
 
+Test matrix
+-----------
+
+The role is tested with Molecule against a 4-platform libvirt matrix
+(ubuntu2404, debian13, rocky9, alpine319) plus a docker scenario
+(ubuntu2404 + ubuntu2604). The verify step asserts the installed `go`
+version and runs a functional acceptance check that compiles and executes a
+trivial hello-world program end-to-end.
 
 
 Copyright and license
@@ -71,4 +96,3 @@ Join gitter discussion channel at [Gitter](https://gitter.im/softasap)
 Discover other roles at  http://www.softasap.com/roles/registry_generated.html
 
 visit our blog at http://www.softasap.com/blog/archive.html
-
