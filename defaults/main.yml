@@ -1,8 +1,19 @@
 ---
 # defaults file for sa-go
 
-  root_dir: "{{ role_path }}"
-  role_dir: "{{ role_path }}"
+role_dir: "{{ role_path }}"
 
-  go_version: 1.12.3
+# Go release to install from the official binary tarball (pinned).
+# Bumped 1.12.3 -> 1.27.5 (current upstream stable, go.dev, Dec 2026).
+go_version: 1.27.5
 
+# Official tarball host. The legacy storage.googleapis.com/golang bucket now
+# returns HTTP 403 for direct tarball fetches; dl.google.com/go is the
+# canonical live endpoint (go.dev/dl redirects here).
+go_download_base: https://dl.google.com/go
+
+# linux-<arch> tarball variant. All current test platforms are amd64.
+go_platform: linux-amd64
+
+# SHA-256 of the pinned amd64 tarball (from https://go.dev/dl/?mode=json).
+go_sha256: 174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91
