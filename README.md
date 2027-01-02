@@ -1,7 +1,7 @@
 sa-go
 =====
 
-[![CI](https://github.com/softasap/sa-go/actions/workflows/ci.yml/badge.svg)](https://github.com/softasap/sa-go/actions/workflows/ci.yml)
+[![Build Status](https://github.com/softasap/sa-go/workflows/CI/badge.svg?event=push)](https://github.com/softasap/sa-go/actions?query=workflow%3ACI)
 
 
 Installs basic go language setup
