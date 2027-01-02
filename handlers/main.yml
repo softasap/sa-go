@@ -1,2 +1,3 @@
 ---
 # handlers file for sa-go
+# (none — a binary tarball install has no service to restart)
